@@ -1,0 +1,174 @@
+{
+    "metrics": {
+        "data_received": {
+            "rate": 14470.855613816435,
+            "count": 1571999
+        },
+        "http_req_tls_handshaking": {
+            "avg": 2.224683246073299,
+            "min": 0,
+            "med": 0,
+            "max": 274.869,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "iteration_duration": {
+            "p(95)": 1561.5206375,
+            "avg": 1468.087000204545,
+            "min": 1411.410583,
+            "med": 1448.134188,
+            "max": 2066.785333,
+            "p(90)": 1523.4063171999999
+        },
+        "http_reqs": {
+            "count": 1146,
+            "rate": 10.549370917814601
+        },
+        "http_req_sending": {
+            "avg": 0.22143804537521847,
+            "min": 0.016,
+            "med": 0.128,
+            "max": 13.715,
+            "p(90)": 0.38850000000000007,
+            "p(95)": 0.5894999999999997
+        },
+        "vus_max": {
+            "max": 10,
+            "value": 10,
+            "min": 10
+        },
+        "http_req_waiting": {
+            "avg": 228.86997993019222,
+            "min": 200.44,
+            "med": 215.6105,
+            "max": 564.156,
+            "p(90)": 273.80950000000007,
+            "p(95)": 297.8734999999999
+        },
+        "data_sent": {
+            "count": 218063,
+            "rate": 2007.3538136574218
+        },
+        "checks": {
+            "passes": 1147,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_receiving": {
+            "avg": 0.1534432809773121,
+            "min": 0.007,
+            "med": 0.063,
+            "max": 10.992,
+            "p(90)": 0.15900000000000006,
+            "p(95)": 0.2734999999999999
+        },
+        "http_req_blocked": {
+            "avg": 5.475488656195594,
+            "min": 0,
+            "med": 0.001,
+            "max": 1651.897,
+            "p(90)": 0.001,
+            "p(95)": 0.002
+        },
+        "http_req_duration": {
+            "max": 564.626,
+            "p(90)": 274.02900000000005,
+            "p(95)": 298.732,
+            "avg": 229.2448612565446,
+            "min": 204.936,
+            "med": 216.058,
+            "thresholds": {
+                "p(95)<800": false
+            }
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 10
+        },
+        "iterations": {
+            "count": 572,
+            "rate": 5.265480074162261
+        },
+        "http_req_connecting": {
+            "avg": 2.204732984293194,
+            "min": 0,
+            "med": 0,
+            "max": 331.349,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 1146,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 216.058,
+            "max": 564.626,
+            "p(90)": 274.02900000000005,
+            "p(95)": 298.732,
+            "avg": 229.2448612565446,
+            "min": 204.936
+        }
+    },
+    "setup_data": {
+        "registeredUser": "k6user_1798582783287_57310",
+        "token": "abcdef0123456789"
+    },
+    "root_group": {
+        "checks": {
+            "list ratings status is 200": {
+                "fails": 0,
+                "name": "list ratings status is 200",
+                "path": "::list ratings status is 200",
+                "id": "ab0fefac12414627c3d406d503a758c7",
+                "passes": 572
+            },
+            "create rating status is 201": {
+                "id": "b4cb18e2005f53641836ecf387e63db8",
+                "passes": 572,
+                "fails": 0,
+                "name": "create rating status is 201",
+                "path": "::create rating status is 201"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                        "setup: register status is 201": {
+                            "name": "setup: register status is 201",
+                            "path": "::setup::setup: register status is 201",
+                            "id": "cfbdd76bd433f76c9a128c6c0e53e137",
+                            "passes": 1,
+                            "fails": 0
+                        },
+                        "setup: login status is 200": {
+                            "name": "setup: login status is 200",
+                            "path": "::setup::setup: login status is 200",
+                            "id": "185b3ed7b714e9091f698c7f03ab5fb7",
+                            "passes": 1,
+                            "fails": 0
+                        },
+                        "setup: auth token present": {
+                            "name": "setup: auth token present",
+                            "path": "::setup::setup: auth token present",
+                            "id": "a32139a1ad91dc2ea02f44ba414d6e8a",
+                            "passes": 1,
+                            "fails": 0
+                        }
+                    },
+                "name": "setup"
+            }
+        }
+    }
+}

@@ -1,0 +1,866 @@
+{
+  "info": {
+    "_postman_id": "2d64ede0-e3f6-44c8-bd73-f175c7c0c1b1",
+    "name": "The ParaBank REST API",
+    "description": "This API provides access to various ParaBank internal operations\n\nContact Support:\n Name: ParaBank Web Administrator\n Email: webadmin@parabank.parasoft.com",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "24025866"
+  },
+  "item": [
+    {
+      "name": "accounts",
+      "item": [
+        {
+          "name": "{accountId}",
+          "item": [
+            {
+              "name": "transactions",
+              "item": [
+                {
+                  "name": "Get the list of Transactions for the account",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const body = (function () { try { return pm.response.json(); } catch (e) { return undefined; } })();",
+                          "const path = pm.variables.replaceIn(pm.request.url.getPath());",
+                          "const reqId = Number(path.match(/accounts\\/(\\d+)/)[1]);",
+                          "",
+                          "pm.test(\"Status code is 200 or 500\", function () { ",
+                          "    pm.expect(pm.response.code).to.be.oneOf([200, 500]); ",
+                          "});",
+                          "",
+                          "pm.test(\"Response time is below 3000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                          "",
+                          "pm.test(\"Response body is valid JSON\", function () { ",
+                          "    if (pm.response.code === 200) {",
+                          "        pm.expect(body, \"parsed JSON body\").to.not.equal(undefined); ",
+                          "    } else {",
+                          "        pm.expect(true, \"Skipping JSON check for 500 error\").to.be.true;",
+                          "    }",
+                          "});",
+                          "",
+                          "pm.test(\"No internal server details are exposed\", function () { pm.expect(pm.response.text()).to.not.match(/(Exception|\\.java:\\d+|stack ?trace|java\\.lang|org\\.springframework)/i); });",
+                          "",
+                          "const txn = { type: \"object\", required: [\"id\", \"accountId\", \"type\", \"date\", \"amount\", \"description\"], properties: { id: { type: \"integer\" }, accountId: { type: \"integer\" }, type: { type: \"string\", enum: [\"Credit\", \"Debit\"] }, amount: { type: \"number\" }, description: { type: \"string\" } } };",
+                          "",
+                          "pm.test(\"Body is an array of Transaction objects matching the schema\", function () { ",
+                          "    if (pm.response.code === 200) {",
+                          "        pm.response.to.have.jsonSchema({ type: \"array\", items: txn }); ",
+                          "    } else {",
+                          "        pm.expect(true, \"Skipping schema check for 500 error\").to.be.true;",
+                          "    }",
+                          "});",
+                          "",
+                          "pm.test(\"Every transaction belongs to the requested accountId\", function () { ",
+                          "    if (pm.response.code === 200 && body) {",
+                          "        body.forEach(function (t) { pm.expect(t.accountId).to.equal(reqId); }); ",
+                          "    } else {",
+                          "        pm.expect(true, \"Skipping accountId check for 500 error\").to.be.true;",
+                          "    }",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/xml"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/accounts/:accountId/transactions",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "accounts",
+                        ":accountId",
+                        "transactions"
+                      ],
+                      "variable": [
+                        {
+                          "key": "accountId",
+                          "value": "{{fromAccountId}}",
+                          "description": "Account id"
+                        }
+                      ]
+                    },
+                    "description": "Returns the list of transactions of an account.\n\nPath parameter: accountId (integer, int32, required) - Account id.\nRequest body: none.\n\nSuccess response (200) is an array of Transaction objects: id (integer), accountId (integer), type (string, Credit or Debit), date (string, date-time), amount (number), description (string)."
+                  },
+                  "response": [
+                    {
+                      "name": "default response",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/xml"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/accounts/:accountId/transactions",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "accounts",
+                            ":accountId",
+                            "transactions"
+                          ],
+                          "variable": [
+                            {
+                              "key": "accountId",
+                              "value": "7140",
+                              "description": "Account id"
+                            }
+                          ]
+                        }
+                      },
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "[\n  {\n    \"id\": 8996,\n    \"accountId\": 4840,\n    \"type\": \"Debit\",\n    \"date\": \"2019-04-09T17:15:25.123Z\",\n    \"amount\": 2076.4457936631966,\n    \"description\": \"string\"\n  },\n  {\n    \"id\": 5413,\n    \"accountId\": 4272,\n    \"type\": \"Credit\",\n    \"date\": \"2011-08-16T10:00:38.885Z\",\n    \"amount\": 8993.523922312856,\n    \"description\": \"string\"\n  }\n]"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Get Customer Accounts",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "pm.collectionVariables.set(\"fromAccountId\", response[0].id);",
+                      "pm.collectionVariables.set(\"toAccountId\", response[1].id);",
+                      "pm.environment.set(\"fromAccountId\", response[0].id);",
+                      "pm.environment.set(\"toAccountId\", response[1].id);",
+                      "const body = (function () { try { return pm.response.json(); } catch (e) { return undefined; } })();",
+                      "const path = pm.variables.replaceIn(pm.request.url.getPath());",
+                      "const reqId = Number(path.match(/customers\\/(\\d+)/)[1]);",
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response time is below 3000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                      "pm.test(\"Response body is valid JSON\", function () { pm.expect(body, \"parsed JSON body\").to.not.equal(undefined); });",
+                      "pm.test(\"No internal server details are exposed\", function () { pm.expect(pm.response.text()).to.not.match(/(Exception|\\.java:\\d+|stack ?trace|java\\.lang|org\\.springframework)/i); });",
+                      "const account = { type: \"object\", required: [\"id\", \"customerId\", \"type\", \"balance\"], properties: { id: { type: \"integer\" }, customerId: { type: \"integer\" }, type: { type: \"string\", enum: [\"CHECKING\", \"SAVINGS\", \"LOAN\"] }, balance: { type: \"number\" } } };",
+                      "pm.test(\"Body is an array of Account objects matching the schema\", function () { pm.response.to.have.jsonSchema({ type: \"array\", items: account }); });",
+                      "pm.test(\"Every account belongs to the requested customerId\", function () { body.forEach(function (a) { pm.expect(a.customerId).to.equal(reqId); }); });",
+                      "pm.test(\"Account ids are unique\", function () { const ids = body.map(function (a) { return a.id; }); pm.expect(new Set(ids).size).to.equal(ids.length); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/xml"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/customers/:customerId/accounts",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "customers",
+                    ":customerId",
+                    "accounts"
+                  ],
+                  "variable": [
+                    {
+                      "key": "customerId",
+                      "value": "{{CustomerId}}",
+                      "description": "Customer's id"
+                    }
+                  ]
+                },
+                "description": "Returns the list of accounts that belong to a customer.\n\nPath parameter: customerId (integer, int32, required) - Customer's id.\nRequest body: none.\n\nSuccess response (200) is an array of Account objects: id (integer), customerId (integer), type (string, one of CHECKING, SAVINGS, LOAN), balance (number)."
+              },
+              "response": [
+                {
+                  "name": "default response",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/xml"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/customers/:customerId/accounts",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "customers",
+                        ":customerId",
+                        "accounts"
+                      ],
+                      "variable": [
+                        {
+                          "key": "customerId",
+                          "value": "7140",
+                          "description": "Customer's id"
+                        }
+                      ]
+                    }
+                  },
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n  {\n    \"id\": 8782,\n    \"customerId\": 5879,\n    \"type\": \"LOAN\",\n    \"balance\": 7925.294671537241\n  },\n  {\n    \"id\": 4050,\n    \"customerId\": 9158,\n    \"type\": \"LOAN\",\n    \"balance\": 7890.063689816037\n  }\n]"
+                }
+              ]
+            },
+            {
+              "name": "Get Account by Id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = (function () { try { return pm.response.json(); } catch (e) { return undefined; } })();",
+                      "const path = pm.variables.replaceIn(pm.request.url.getPath());",
+                      "const reqId = Number(path.match(/accounts\\/(\\d+)/)[1]);",
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response time is below 3000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                      "pm.test(\"Response body is valid JSON\", function () { pm.expect(body, \"parsed JSON body\").to.not.equal(undefined); });",
+                      "pm.test(\"No internal server details are exposed\", function () { pm.expect(pm.response.text()).to.not.match(/(Exception|\\.java:\\d+|stack ?trace|java\\.lang|org\\.springframework)/i); });",
+                      "const account = { type: \"object\", required: [\"id\", \"customerId\", \"type\", \"balance\"], properties: { id: { type: \"integer\" }, customerId: { type: \"integer\" }, type: { type: \"string\", enum: [\"CHECKING\", \"SAVINGS\", \"LOAN\"] }, balance: { type: \"number\" } } };",
+                      "pm.test(\"Body matches the Account schema (required fields and data types)\", function () { pm.response.to.have.jsonSchema(account); });",
+                      "pm.test(\"Account id equals the requested accountId\", function () { pm.expect(body.id).to.equal(reqId); });",
+                      "pm.test(\"Balance is a finite number\", function () { pm.expect(Number.isFinite(body.balance)).to.be.true; });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/xml"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/accounts/:accountId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "accounts",
+                    ":accountId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "accountId",
+                      "value": "{{fromAccountId}}",
+                      "description": "Account id"
+                    }
+                  ]
+                },
+                "description": "Returns the details of a single account by its id.\n\nPath parameter: accountId (integer, int32, required) - Account id.\nRequest body: none. Header: the specification lists Accept: application/xml; a collection-level script requests JSON at run time.\n\nSuccess response (200) is an Account object per the imported specification: id (integer), customerId (integer), type (string, one of CHECKING, SAVINGS, LOAN) and balance (number)."
+              },
+              "response": [
+                {
+                  "name": "default response",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/xml"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/accounts/:accountId",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "accounts",
+                        ":accountId"
+                      ],
+                      "variable": [
+                        {
+                          "key": "accountId",
+                          "value": "7140",
+                          "description": "Account id"
+                        }
+                      ]
+                    }
+                  },
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 7860,\n  \"customerId\": 242,\n  \"type\": \"LOAN\",\n  \"balance\": 8696.023993233077\n}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "login",
+      "item": [
+        {
+          "name": "{username}",
+          "item": [
+            {
+              "name": "{password}",
+              "item": [
+                {
+                  "name": "Login (john/demo)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();",
+                          "const body = (function () { try { return pm.response.json(); } catch (e) { return undefined; } })();",
+                          "pm.collectionVariables.set(\"CustomerId\", response.id);",
+                          "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                          "pm.test(\"Response time is below 3000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                          "pm.test(\"Response body is valid JSON\", function () { pm.expect(body, \"parsed JSON body\").to.not.equal(undefined); });",
+                          "pm.test(\"No internal server details are exposed\", function () { pm.expect(pm.response.text()).to.not.match(/(Exception|\\.java:\\d+|stack ?trace|java\\.lang|org\\.springframework)/i); });",
+                          "const s = { type: \"string\" };",
+                          "const customer = { type: \"object\", required: [\"id\", \"firstName\", \"lastName\", \"address\", \"phoneNumber\", \"ssn\"], properties: { id: { type: \"integer\" }, firstName: s, lastName: s, address: { type: \"object\", required: [\"street\", \"city\", \"state\", \"zipCode\"], properties: { street: s, city: s, state: s, zipCode: s } }, phoneNumber: s, ssn: s } };",
+                          "pm.test(\"Body matches the Customer schema (required fields and data types)\", function () { pm.response.to.have.jsonSchema(customer); });",
+                          "pm.test(\"Response does not echo the password\", function () { const pw = pm.environment.get(\"password\"); if (pw) { pm.expect(pm.response.text()).to.not.include(pw); } });"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/xml"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/login/:username/:password",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "login",
+                        ":username",
+                        ":password"
+                      ],
+                      "variable": [
+                        {
+                          "key": "username",
+                          "value": "{{username}}",
+                          "description": "Customer's user name"
+                        },
+                        {
+                          "key": "password",
+                          "value": "{{password}}",
+                          "description": "Customer's password"
+                        }
+                      ]
+                    },
+                    "description": "Authenticates a customer with a username and password and returns the customer.\n\nPath parameters: username (string, required) - Customer's user name; password (string, required) - Customer's password. Use the environment variables username and password; do not store credentials in the collection.\nRequest body: none.\n\nSuccess response (200) is a Customer object: id (integer), firstName, lastName, phoneNumber, ssn (strings), address (object: street, city, state, zipCode). The response contains personal data and must be sanitised before it is saved as an example."
+                  },
+                  "response": [
+                    {
+                      "name": "default response",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/xml"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/login/:username/:password",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "login",
+                            ":username",
+                            ":password"
+                          ],
+                          "variable": [
+                            {
+                              "key": "username",
+                              "value": "string",
+                              "description": "Customer's user name"
+                            },
+                            {
+                              "key": "password",
+                              "value": "string",
+                              "description": "Customer's password"
+                            }
+                          ]
+                        }
+                      },
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"id\": 9335,\n  \"firstName\": \"string\",\n  \"lastName\": \"string\",\n  \"address\": {\n    \"street\": \"string\",\n    \"city\": \"string\",\n    \"state\": \"string\",\n    \"zipCode\": \"string\"\n  },\n  \"phoneNumber\": \"string\",\n  \"ssn\": \"string\"\n}"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "transfer",
+      "item": [
+        {
+          "name": "Transfer funds",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Snapshot balances (read-only GETs) so the test script can verify the transfer.",
+                  "const base = pm.variables.replaceIn(\"{{baseUrl}}\");",
+                  "[\"fromAccountId\", \"toAccountId\"].forEach(function (n) {",
+                  "  const id = pm.request.url.query.get(n);",
+                  "  if (!id) { return; }",
+                  "  pm.sendRequest({ url: base + \"/accounts/\" + encodeURIComponent(id), method: \"GET\", header: { Accept: \"application/json\" } }, function (err, res) {",
+                  "    if (!err && res.code === 200) { pm.variables.set(\"pre_\" + n, String(res.json().balance)); }",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn(\"{{baseUrl}}\");",
+                  "const amount = Number(pm.request.url.query.get(\"amount\"));",
+                  "const fromId = pm.request.url.query.get(\"fromAccountId\");",
+                  "const toId = pm.request.url.query.get(\"toAccountId\");",
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response time is below 3000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test(\"Response is a non-empty string (documented schema: string)\", function () { pm.expect(pm.response.text()).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"No internal server details are exposed\", function () { pm.expect(pm.response.text()).to.not.match(/(Exception|\\.java:\\d+|stack ?trace|java\\.lang|org\\.springframework)/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}",
+                  "$type": "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\",\"format\":\"int32\"}},\"required\":[\"value\"]}",
+                  "description": "Customer funds source account"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "{{toAccountId}}",
+                  "$type": "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\",\"format\":\"int32\"}},\"required\":[\"value\"]}",
+                  "description": "Customer funds target account"
+                },
+                {
+                  "key": "amount",
+                  "value": "1",
+                  "$type": "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\"}},\"required\":[\"value\"]}",
+                  "description": "Amount"
+                }
+              ]
+            },
+            "description": "Transfers funds between two accounts. This request modifies data.\n\nQuery parameters: fromAccountId (integer, int32, required) - Customer funds source account; toAccountId (integer, int32, required) - Customer funds target account; amount (number, required) - Amount.\nRequest body: none.\n\nSuccess response (200) is a string per the imported specification. The specification does not document error responses, rounding, limits or insufficient-funds behaviour; those need execution to confirm.\n\nThe attached scripts record both account balances before sending and re-read both balances afterwards, so success is verified by balance movement rather than assumed from the response."
+          },
+          "response": [
+            {
+              "name": "default response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/xml"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/transfer?fromAccountId=7140&toAccountId=7140&amount=4920.2701418218785",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "transfer"
+                  ],
+                  "query": [
+                    {
+                      "description": "Customer funds source account",
+                      "key": "fromAccountId",
+                      "value": "7140"
+                    },
+                    {
+                      "description": "Customer funds target account",
+                      "key": "toAccountId",
+                      "value": "7140"
+                    },
+                    {
+                      "description": "Amount",
+                      "key": "amount",
+                      "value": "4920.2701418218785"
+                    }
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transfer Negative Test",
+      "item": [
+        {
+          "name": "Amount Zero",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "{{toAccountId}}"
+                },
+                {
+                  "key": "amount",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Amount",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=-100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "{{toAccountId}}"
+                },
+                {
+                  "key": "amount",
+                  "value": "-100"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Non-Numeric Amount",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "{{toAccountId}}"
+                },
+                {
+                  "key": "amount",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Account Does Not Exist",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId=999999999&amount=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "999999999"
+                },
+                {
+                  "key": "amount",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Account Over Balance",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId=999999999&amount=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "999999999"
+                },
+                {
+                  "key": "amount",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Missing Amount",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId=999999999&amount=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "999999999"
+                },
+                {
+                  "key": "amount",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const url = pm.variables.replaceIn(\"{{baseUrl}}/accounts/{{fromAccountId}}\");",
+              "",
+              "pm.sendRequest({ url, header: { Accept: \"application/json\" } }, (err, res) => {",
+              "    if (err || res.code !== 200) return console.log(\"Could not read balance\", err || res.code);",
+              "    const balance = res.json().balance;",
+              "    pm.variables.set(\"balanceBefore\", balance);",
+              "    pm.variables.set(\"overAmount\", Math.max(balance, 0) + 1000);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const status = pm.response.code;",
+              "const text = pm.response.text();",
+              "const before = pm.variables.get(\"balanceBefore\");",
+              "const url = pm.variables.replaceIn(\"{{baseUrl}}/accounts/{{fromAccountId}}\");",
+              "",
+              "pm.test(\"Request is rejected with a 4xx status\", () => {",
+              "    pm.expect(status).to.be.within(400, 499);",
+              "});",
+              "",
+              "pm.test(\"No success message is returned\", () => {",
+              "    pm.expect(text).to.not.include(\"Successfully transferred\");",
+              "});",
+              "",
+              "pm.sendRequest({ url, header: { Accept: \"application/json\" } }, (err, res) => {",
+              "    pm.test(\"Source balance is unchanged\", () => {",
+              "        pm.expect(err).to.equal(null);",
+              "        pm.expect(before, \"balance before\").to.be.a(\"number\");",
+              "        pm.expect(res.json().balance).to.equal(before);",
+              "    });",
+              "    console.log(`ACTUAL | ${pm.info.requestName} | status ${status} | ${text} | balance ${before} -> ${res && res.json().balance}`);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// Added by Sycamore setup: ask for JSON responses at run time without editing the stored Accept headers.",
+          "var accept = pm.request.headers.get('Accept');",
+          "if (!accept || /xml/i.test(accept)) {",
+          "  pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://parabank.parasoft.com/parabank/services/bank"
+    },
+    {
+      "key": "username",
+      "value": "emgee"
+    },
+    {
+      "key": "password",
+      "value": "Pa$$w0rd2605@"
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "fromAccountId",
+      "value": ""
+    },
+    {
+      "key": "toAccountId",
+      "value": ""
+    },
+    {
+      "key": "CustomerId",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+         /\      Grafana   /‾‾/
+    /\  /  \     |\  __   /  /
+   /  \/    \    | |/ /  /   ‾‾\
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/
+
+     execution: local
+        script: /Users/mosesgeorge/Desktop/Sycamore-Assessment/09-k6/load-test.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 10 max VUs, 2m15s max duration (incl. graceful stop):
+              * default: Up to 10 looping VUs for 1m45s over 3 stages (gracefulRampDown: 30s, gracefulStop: 30s)
+
+  █ THRESHOLDS
+
+    http_req_duration
+    ✓ 'p(95)<800' p(95)=298.73ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+  █ TOTAL RESULTS
+
+    checks_total.......................: 1147    10.558576/s
+    checks_succeeded...................: 100.00% 1147 out of 1147
+    checks_failed......................: 0.00%   0 out of 1147
+
+    ✓ setup: register status is 201
+    ✓ setup: login status is 200
+    ✓ setup: auth token present
+    ✓ list ratings status is 200
+    ✓ create rating status is 201
+
+    HTTP
+    http_req_duration.......................................................: avg=229.24ms min=204.93ms med=216.05ms max=564.62ms p(90)=274.02ms p(95)=298.73ms
+      { expected_response:true }............................................: avg=229.24ms min=204.93ms med=216.05ms max=564.62ms p(90)=274.02ms p(95)=298.73ms
+    http_req_failed.........................................................: 0.00%  0 out of 1146
+    http_reqs...............................................................: 1146   10.549371/s
+
+    EXECUTION
+    iteration_duration......................................................: avg=1.46s    min=1.41s    med=1.44s    max=2.06s    p(90)=1.52s    p(95)=1.56s
+    iterations..............................................................: 572    5.26548/s
+    vus.....................................................................: 1      min=0         max=10
+    vus_max.................................................................: 10     min=10        max=10
+
+    NETWORK
+    data_received...........................................................: 1.6 MB 15 kB/s
+    data_sent...............................................................: 218 kB 2.0 kB/s
+
+running (1m48.6s), 00/10 VUs, 572 complete and 0 interrupted iterations
+default ✓ [ 100% ] 00/10 VUs  1m45s

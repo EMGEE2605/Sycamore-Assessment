@@ -1,0 +1,11 @@
+com/sycamore/qa/pages/CatalogPage.class
+com/sycamore/qa/pages/CartPage.class
+com/sycamore/qa/pages/BasePage.class
+com/sycamore/qa/pages/MenuPage.class
+com/sycamore/qa/pages/LoginPage.class
+com/sycamore/qa/tests/CheckoutValidationTests.class
+com/sycamore/qa/tests/BaseTest.class
+com/sycamore/qa/pages/CheckoutPage.class
+com/sycamore/qa/pages/ProductDetailsPage.class
+com/sycamore/qa/tests/LoginTests.class
+com/sycamore/qa/utils/ConfigReader.class

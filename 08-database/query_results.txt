@@ -1,0 +1,31 @@
+=== Check 1: Accounts where stored balance != calculated balance from SUCCESS transactions ===
+account_id  account_number  stored_balance  calculated_balance  difference
+----------  --------------  --------------  ------------------  ----------
+1002        0123456702      52900.0         50875.0             2025.0    
+1003        0123456703      101950.0        100950.0            1000.0    
+
+=== Check 2: SUCCESS transfers without exactly 1 DEBIT and 1 CREDIT in transactions ===
+transfer_id  reference  from_account_id  to_account_id  amount  debit_count  credit_count
+-----------  ---------  ---------------  -------------  ------  -----------  ------------
+3            TRF-0003   1003             1001           15000   1            0           
+4            TRF-0004   1002             1003           2000    2            1           
+
+=== Check 3: References debited more than once on the same account ===
+reference  account_id  debit_count  total_debited
+---------  ----------  -----------  -------------
+TRF-0004   1002        2            4050.0       
+
+=== Check 4: Transactions whose reference does not exist in transfers (excluding FND-) ===
+txn_id  reference  account_id  txn_type  amount  status   created_at         
+------  ---------  ----------  --------  ------  -------  -------------------
+15      TRF-0099   1003        DEBIT     1000    SUCCESS  2026-10-08 08:00:00
+
+=== Check 5: FAILED transfers that still have a SUCCESS debit ===
+transfer_id  reference  from_account_id  transfer_amount  transfer_fee  txn_id  debited_amount  txn_status
+-----------  ---------  ---------------  ---------------  ------------  ------  --------------  ----------
+5            TRF-0005   1001             8000             50            12      8050            SUCCESS   
+
+=== Check 6: Customers who sent more than their KYC daily limit (amount only, excluding fee) ===
+customer_id  full_name    kyc_tier  transfer_date  total_sent  daily_limit  excess_amount
+-----------  -----------  --------  -------------  ----------  -----------  -------------
+102          Tunde Bello  1         2026-10-07     60000.0     50000.0      10000.0      
